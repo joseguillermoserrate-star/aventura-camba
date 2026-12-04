@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Aventura Camba</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
@@ -53,6 +53,23 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
 .touch .act .jb{width:92px;height:92px;background:var(--acc);font-size:19px}
 @media (pointer:coarse){.touch{display:flex}}
 .foot{max-width:1240px;margin:8px auto;padding:0 max(3vw,12px) 16px;font-size:13px;opacity:.8}
+#rotate,#fs{display:none}
+@media (pointer:coarse){
+  html,body{height:100%;overflow:hidden;background:#000}
+  .top,.foot{display:none}
+  .frame{padding:0;max-width:none;height:100dvh;display:flex;align-items:center;justify-content:center}
+  .screen{border:0;border-radius:0;box-shadow:none;margin:0;width:min(100vw,calc(100dvh*16/9))}
+  .touch{position:fixed;left:0;right:0;bottom:0;margin:0;max-width:none;pointer-events:none;padding:8px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .touch button{pointer-events:auto;opacity:.6;width:62px;height:62px;font-size:24px}
+  .touch .act button{font-size:13px}
+  .touch .act .jb{width:80px;height:80px;font-size:16px}
+  .menu .touch{display:none}
+  #fs{display:block;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:5;width:44px;height:44px;padding:0;font-size:20px;opacity:.7}
+  #rotate{position:fixed;inset:0;z-index:10;background:#1f4d2e;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-size:20px;font-weight:800}
+  #rotate .ph{width:70px;height:110px;border:6px solid #ffe14d;border-radius:14px;animation:rot 1.8s ease-in-out infinite}
+  @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+}
+@media (pointer:coarse) and (orientation:portrait){#rotate{display:flex}}
 </style>
 <header class="top">
   <h1>Aventura Camba</h1>
@@ -112,6 +129,8 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
     </div>
   </div>
 </div>
+<div id="rotate"><div class="ph"></div><p>Gira tu celular para jugar</p></div>
+<button id="fs" aria-label="Pantalla completa">⛶</button>
 <div class="touch" id="touch">
   <div class="pad">
     <button id="tL" aria-label="Izquierda">◀</button>
@@ -631,7 +650,7 @@ function render(){
 
 /* ---------- paneles ---------- */
 const $=id=>document.getElementById(id);
-function show(id){['pStart','pQuiz','pOver','pEnd'].forEach(p=>$(p).hidden=p!==id)}
+function show(id){['pStart','pQuiz','pOver','pEnd'].forEach(p=>$(p).hidden=p!==id);document.body.classList.toggle('menu',!!id)}
 function quiz(){
   const L=LEG[level.i];$('qName').textContent=L.n;$('qWin').textContent=L.v;$('qStory').textContent=L.s;$('qLesson').textContent=L.l;$('qQ').textContent=L.q;$('qFb').textContent='';
   const order=[0,1,2].sort(()=>Math.random()-0.5);
@@ -646,6 +665,10 @@ function answer(ok){
   else{fb.className='fb no';fb.textContent='¡Casi! Vuelve a leer la historia e intenta otra vez.';snd(200,.15,'triangle')}
 }
 function start(k){skin=k;sweets=0;nextLife=30;hasHonda=0;ammo=0;tatus=0;build(0);state='play';show('');snd(660,.1)}
+async function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
+$('fs').addEventListener('click',goFull);
+if(matchMedia('(pointer:coarse)').matches){$('k0').addEventListener('click',goFull);$('k1').addEventListener('click',goFull)}
+document.body.classList.add('menu');
 $('k0').addEventListener('click',()=>start(0));
 $('k1').addEventListener('click',()=>start(1));
 $('bRetry').addEventListener('click',()=>{sweets-=lvSweets;build(level.i);state='play';show('')});
