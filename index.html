@@ -225,7 +225,7 @@ const LEG=[
 {n:'El Guajojó',v:'¡Venciste al brujo! El Guajojó ya puede cantar libre en el monte.',s:'En un pueblo chiquitano, la hija del cacique quería mucho a un joven. Su padre, que era hechicero, no lo aceptaba y la convirtió en pájaro. Desde entonces canta triste en las noches del monte: «¡guajojó!».',l:'Escuchemos y respetemos lo que sienten los demás.',q:'¿En qué se convirtió la hija del cacique?',o:['En un pájaro','En un árbol','En una estrella'],a:0}
 ];
 
-let rescued=[],introT=0,cutT=0,chase=[],chaseI=0,grab=null,camSoft=0;const CHASE=[18,48,78,106];
+let rescued=[],introT=0,cutT=0,chase=[],chaseI=0,grab=null,camSoft=0,refT=0,refN=0;const CHASE=[18,48,78,106];
 let skin=0,level,P,coins=[],enemies=[],items=[],shots=[],eshots=[],sparks=[],boss=null;
 let hearts=6,maxH=6,sweets=0,lvSweets=0,banner=0,state='menu',cam=0,time=0,toastT=0,toastS='',arena=0,winT=0;
 let hasHonda=0,ammo=0,tatus=0,mGot=0,mNeed=4,cool=0,nextLife=30;
@@ -459,7 +459,14 @@ function update(){
   if(level.s.key==='carreton'&&okI('oxe')&&!arena&&chaseI<CHASE.length&&p.x>CHASE[chaseI]*T&&p.on){chaseI++;
     let c=Math.floor(p.x/T)+7;for(let d=0;d<6;d++)if(level.g[13][c+d]==='#'){c+=d;break}
     grab={x0:c*T+T/2,cx:cam+W+240,ph:0,pt:0,t:0,v:0};state='grab';p.vx=0;p.vy=Math.max(p.vy,0);K.x=0;AIM.on=0;toastT=0;snd(90,.5,'sawtooth')}
-  if(!arena&&p.x>ARENA*T){arena=1;for(let r=0;r<13;r++)level.g[r][GATE]='G';spawnBoss();if(level.s.key==='viudita'&&okI('cb0')){state='cut';cutT=0;eshots=[];p.vx=0;toastT=0}}
+  if(arena&&boss&&boss.hp>0){refT++;
+    const live=items.filter(o=>!o.got&&(o.t==='am'||o.t==='ta'||o.t==='honda')&&o.x>ARENA*T).length;
+    if(refT>=(ammo<5?150:330)&&live<2){refT=0;refN++;
+      let c=ARENA+3+Math.floor(Math.random()*(COLS-ARENA-8));if(Math.abs(c*T-p.x)<3*T)c=Math.min(COLS-5,c+5);
+      const t=!hasHonda?'honda':(refN%3===0&&tatus<3?'ta':'am');
+      items.push({t,x:c*T+T/2,y:12*T+T/2,got:0});burst(c*T+T/2,12*T,'#ffe14d',14);snd(700,.1);
+      if(refN===1||ammo<3)toast(t==='ta'?'¡Apareció un tatú amigo!':'¡Aparecieron caluchas! ¡Ve a recargar!')}}
+  if(!arena&&p.x>ARENA*T){arena=1;refT=ammo<5?140:0;refN=0;for(let r=0;r<13;r++)level.g[r][GATE]='G';spawnBoss();if(level.s.key==='viudita'&&okI('cb0')){state='cut';cutT=0;eshots=[];p.vx=0;toastT=0}}
   if(boss){bossUpdate();if(boss.hp<=0&&winT>0){winT--;if(winT===0){state='quiz';quiz()}}}
   const target=arena?COLS*T-W:Math.max(0,Math.min(p.x-W*0.4,COLS*T-W));
   if(camSoft>0)camSoft--;cam+=(target-cam)*(arena?0.08:camSoft>0?0.1:1);
