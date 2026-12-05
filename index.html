@@ -316,17 +316,17 @@ function update(){
   p.vx=Math.max(-spd,Math.min(spd,p.vx));if(Math.abs(p.vx)<0.05)p.vx=0;
   if(K.j&&!K.jl&&p.on&&!p.cr&&!AIM.on){p.vy=jmp;p.on=0;snd(p.suit?620:520,.09,'square')}
   if(!K.j&&p.vy<-4)p.vy=-4;
-  if(AIM.on&&!AIM.drag){if(K.j)AIM.ang=Math.min(1.45,AIM.ang+0.025);if(K.d)AIM.ang=Math.max(-0.3,AIM.ang-0.025);if(K.l)p.face=-1;if(K.r)p.face=1}
+  if(AIM.on&&!AIM.drag){if(K.j)AIM.ang=Math.min(1.55,AIM.ang+0.03);if(K.d)AIM.ang=Math.max(-0.3,AIM.ang-0.03);if(K.l)p.face=-1;if(K.r)p.face=1}
   K.jl=K.j;
   if(cool>0)cool--;if(p.shotT>0)p.shotT--;if(p.land>0)p.land--;
   const shoot=(ang,pow)=>{
     if(!hasHonda){toast('Primero busca la honda');return}
     if(ammo<=0){toast('¡Sin caluchas! Junta más');return}
     if(cool>0)return;
-    ammo--;cool=12;p.shotT=14;shots.push({t:'c',x:p.x+p.w/2+p.face*16,y:p.y+12,vx:Math.cos(ang)*pow*p.face,vy:-Math.sin(ang)*pow,l:160,a:0});snd(700,.05,'triangle')};
+    const st=pow===0;const sp=st?12:pow;ammo--;cool=12;p.shotT=14;shots.push({t:'c',x:p.x+p.w/2+p.face*16,y:p.y+12,vx:Math.cos(ang)*sp*p.face,vy:-Math.sin(ang)*sp,g:st?0:0.22,l:st?90:160,a:0});snd(700,.05,'triangle')};
   if(K.x){K.xt++;if(!AIM.on&&K.xt>9&&hasHonda&&ammo>0&&p.on&&!p.cr){AIM.on=1;if(!AIM.drag){AIM.ang=0.45;AIM.pow=11}}}
   if(AIM.on){p.vx=0;if(!p.on){AIM.on=0;AIM.drag=0}}
-  if(!K.x&&K.xl){if(AIM.on)shoot(AIM.ang,AIM.pow);else if(K.xt<=9)shoot(0.2,9.5);AIM.on=0;AIM.drag=0;K.xt=0}
+  if(!K.x&&K.xl){if(AIM.on)shoot(AIM.ang,0);else if(K.xt<=9)shoot(0.2,9.5);AIM.on=0;AIM.drag=0;K.xt=0}
   if(!K.x)K.xt=0;
   K.xl=K.x;
   if(K.c&&!K.cl&&cool===0){
@@ -381,7 +381,7 @@ function update(){
   });
   shots.forEach(s=>{
     s.l--;s.a+=s.vx*0.05;
-    if(s.t==='c'){s.vy+=0.22;s.x+=s.vx;s.y+=s.vy;if(solid(tile(Math.floor(s.x/T),Math.floor(s.y/T))))s.l=0}
+    if(s.t==='c'){s.vy+=(s.g===undefined?0.22:s.g);s.x+=s.vx;s.y+=s.vy;if(solid(tile(Math.floor(s.x/T),Math.floor(s.y/T))))s.l=0}
     else{s.vy+=0.6;s.x+=s.vx;s.y+=s.vy;const r=Math.floor((s.y+12)/T),c=Math.floor(s.x/T);
       if(solid(tile(c,r))||tile(c,r)==='='){if(s.vy>0){s.y=r*T-12;s.vy=-3}}
       const cf=Math.floor((s.x+(s.vx>0?12:-12))/T);if(solid(tile(cf,Math.floor(s.y/T)))){s.vx*=-1;s.bn++;if(s.bn>2)s.l=0}
@@ -690,8 +690,8 @@ function render(){
   shots.forEach(o=>{if(o.t==='c')calucha(o.x,o.y,o.a);else tatu(o.x,o.y,1,o.a)});
   eshots.forEach(o=>{if(o.col==='calucha'){calucha(o.x,o.y,time*0.2);return}ink(2.5);circ(o.x,o.y,o.r,o.col);dot(o.x-o.r/3,o.y-o.r/3,o.r/3,'rgba(255,255,255,0.6)')});
   drawGirl(P);
-  if(AIM.on){let x=P.x+P.w/2+P.face*16,y=P.y+12,vx=Math.cos(AIM.ang)*AIM.pow*P.face,vy=-Math.sin(AIM.ang)*AIM.pow;
-    for(let i=1;i<=70;i++){vy+=0.22;x+=vx;y+=vy;if(solid(tile(Math.floor(x/T),Math.floor(y/T)))||y>H)break;if(i%3===0){const r=Math.max(2,5-i/18);ctx.fillStyle=INK;ctx.beginPath();ctx.arc(x,y,r+1.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}}
+  if(AIM.on){let x=P.x+P.w/2+P.face*16,y=P.y+12,vx=Math.cos(AIM.ang)*12*P.face,vy=-Math.sin(AIM.ang)*12;
+    for(let i=1;i<=34;i++){x+=vx;y+=vy;if(solid(tile(Math.floor(x/T),Math.floor(y/T)))||y>H)break;if(i%3===0){const r=Math.max(2,5-i/10);ctx.fillStyle=INK;ctx.beginPath();ctx.arc(x,y,r+1.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}}
   sparks.forEach(p=>{ctx.fillStyle=p.col;ctx.fillRect(p.x-3,p.y-3,6,6)});
   ctx.restore();
   for(let i=0;i<maxH;i++)heart(24+i*27,14,i<hearts);
@@ -749,7 +749,7 @@ function dragAim(dx,dy,touch){
   if(L<14){AIM.drag=0;return}
   if(state!=='play'||!P.on||!hasHonda||ammo<=0)return;
   AIM.on=1;AIM.drag=1;const lx=-dx,ly=-dy;P.face=lx>=0?1:-1;
-  AIM.ang=Math.max(-0.3,Math.min(1.45,Math.atan2(-ly,Math.abs(lx))));AIM.pow=Math.max(5,Math.min(15,L/8));
+  AIM.ang=Math.max(-0.3,Math.min(1.55,Math.atan2(-ly,Math.abs(lx))));AIM.pow=Math.max(5,Math.min(15,L/8));
 }
 function syncTouch(e){
   e.preventDefault();const on={l:0,r:0,j:0,x:0,c:0,d:0};
