@@ -118,6 +118,15 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
       </div>
     </div>
 
+    <div class="panel" id="pStory" hidden>
+      <div class="card">
+        <h2 id="sTitle"></h2>
+        <p id="sText"></p>
+        <p class="lesson"><b>Misión:</b> <span id="sMis"></span></p>
+        <button class="go" id="sGo">¡Vamos!</button>
+      </div>
+    </div>
+
     <div class="panel" id="pQuiz" hidden>
       <div class="card">
         <h2 id="qName"></h2>
@@ -169,7 +178,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=960,H=540,T=36,ROWS=15,G=0.6,INK='#2b1d14',SKIN='#c98a5e',COLS=150,GATE=121,ARENA=124;
-const SPR=['a_idle','a_jump','a_walk1','a_walk2','ant','ant0','ant1','ant2','b_act0','b_act1','b_act2','b_act3','b_act4','b_act5','b_act6','b_idle','b_jump','b_run0','b_run1','b_run2','b_run3','b_run4','b_run5','b_walk0','b_walk1','b_walk2','b_walk3','b_walk4','b_walk5','bg_pueblo','brujo','brujo0','brujo1','brujo2','brujo3','brujo4','brujo5','brujo_cast','bs_act0','bs_act1','bs_act2','bs_act3','bs_act4','bs_act5','bs_act6','bs_idle','bs_run0','bs_run1','bs_run2','bs_run3','bs_run4','bs_run5','bs_walk0','bs_walk1','bs_walk2','bs_walk3','bs_walk4','bs_walk5','burro0','burro1','burro2','burro3','burro_coil','carreton','carro0','carro1','duende','duende0','duende1','duende2','duende3','duende4','duende5','duende6','duende_jump','fly','fly0','fly1','fly2','food0','food1','food2','food3','g_act0','g_act1','g_act2','g_act3','g_act4','g_act5','g_act6','g_run0','g_run1','g_run2','g_run3','g_run4','g_run5','g_walk0','g_walk1','g_walk2','g_walk3','g_walk4','g_walk5','gj_fly0','gj_fly1','gj_fly2','gj_fly3','gj_fly4','gj_glide','gj_hover','gj_sad','gj_sing0','gj_sing1','gj_sing2','gj_sing3','gj_sing4','gs_act0','gs_act1','gs_act2','gs_act3','gs_act4','gs_act5','gs_act6','gs_walk0','gs_walk1','gs_walk2','gs_walk3','gs_walk4','gs_walk5','guajojo_jaula','guajojo_libre','jichi','jichi0','jichi1','jichi2','jichi20','jichi21','jichi22','jichi3','jichi4','jichi5','jichi_angry','monkey','monkey0','monkey1','monkey2','s_idle','s_jump','s_walk1','s_walk2','tatu','tatuball','tucan0','tucan1','tucan2','tucan3','tucan_call','viudita','viudita0','viudita1','viudita2','viudita3','viudita4','viudita5','viudita_dash'];
+const SPR=['a_idle','a_jump','a_walk1','a_walk2','ant','ant0','ant1','ant2','b_act0','b_act1','b_act2','b_act3','b_act4','b_act5','b_act6','b_idle','b_jump','b_run0','b_run1','b_run2','b_run3','b_run4','b_run5','b_walk0','b_walk1','b_walk2','b_walk3','b_walk4','b_walk5','bg_pueblo','brujo','brujo0','brujo1','brujo2','brujo3','brujo4','brujo5','brujo_cast','bs_act0','bs_act1','bs_act2','bs_act3','bs_act4','bs_act5','bs_act6','bs_idle','bs_run0','bs_run1','bs_run2','bs_run3','bs_run4','bs_run5','bs_walk0','bs_walk1','bs_walk2','bs_walk3','bs_walk4','bs_walk5','burro0','burro1','burro2','burro3','burro_coil','bush0','bush1','bush2','bush3','bush4','carreton','carro0','carro1','duende','duende0','duende1','duende2','duende3','duende4','duende5','duende6','duende_jump','fly','fly0','fly1','fly2','food0','food1','food2','food3','g_act0','g_act1','g_act2','g_act3','g_act4','g_act5','g_act6','g_run0','g_run1','g_run2','g_run3','g_run4','g_run5','g_walk0','g_walk1','g_walk2','g_walk3','g_walk4','g_walk5','gj_fly0','gj_fly1','gj_fly2','gj_fly3','gj_fly4','gj_glide','gj_hover','gj_sad','gj_sing0','gj_sing1','gj_sing2','gj_sing3','gj_sing4','gs_act0','gs_act1','gs_act2','gs_act3','gs_act4','gs_act5','gs_act6','gs_walk0','gs_walk1','gs_walk2','gs_walk3','gs_walk4','gs_walk5','guajojo_jaula','guajojo_libre','jichi','jichi0','jichi1','jichi2','jichi20','jichi21','jichi22','jichi3','jichi4','jichi5','jichi_angry','kidb0','kidb1','kidb2','kidb3','kidb4','kidb5','kidb6','kidg0','kidg1','kidg2','kidg3','kidg4','kidg5','kidg6','monkey','monkey0','monkey1','monkey2','s_idle','s_jump','s_walk1','s_walk2','tatu','tatuball','tucan0','tucan1','tucan2','tucan3','tucan_call','viudita','viudita0','viudita1','viudita2','viudita3','viudita4','viudita5','viudita_dash'];
 const IMG={};SPR.forEach(n=>{const im=new Image();im.src='assets/'+n+'.webp';IMG[n]=im});
 const okI=n=>{const im=IMG[n];return im&&im.complete&&im.naturalWidth>0};
 function spr(n,cx,bottom,h,flip,sy){if(!okI(n))return false;const im=IMG[n],w=im.naturalWidth*h/im.naturalHeight;ctx.save();ctx.translate(cx,bottom);ctx.scale(flip?-1:1,sy||1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();return true}
@@ -199,6 +208,12 @@ const LV=[
 ];
 
 const EXTRA=[{tc:[40,90],bp:[46,76]},{tc:[36,96],bp:[30,84]},{tc:[32,78],bp:[26,60]},{tc:[26,74],bp:[34,76]},{tc:[30,94],bp:[35,62]}];
+const STORY=[
+'Cuando cae la tarde en el pueblo, el Duende, un niño travieso con un sombrero de saó gigante, fue al monte y escondió a cuatro niños entre los matorrales. Busca los matorrales que se mueven y rescata a los niños para que vuelvan corriendo a su casa. Pero ten cuidado: al final del monte te toparás con el Duende y tendrás que pelear con él.',
+'De noche, en el casco viejo de Santa Cruz, la Viudita apagó los farolitos de la calle para que nadie encuentre el camino a casa. Encuentra los 4 farolitos y enciéndelos. Al final de la calle te espera la Viudita.',
+'Hace mucho tiempo la viruela enfermó al pueblo, y en las noches de surazo se escucha el chirrido del Carretón de la Otra Vida. Junta 4 hierbas para curar al pueblo. Al final de la pampa aparecerá el Carretón.',
+'Alguien llenó de basura la laguna y el Jichi, guardián del agua, está muy enojado: si no la limpian, se llevará el agua para siempre. Recoge 5 basuras de la laguna. Al final te enfrentarás al Jichi enojado.',
+'Un brujo malo encerró en una jaula a la hija del cacique, convertida en el pájaro Guajojó. Encuentra sus 4 plumas mágicas. Al final de la selva te espera el brujo: véncelo para que el Guajojó vuelva a cantar libre.'];
 const LEG=[
 {n:'El Duende',v:'¡Venciste al Duende y los niños volvieron a casa con sus mamás!',s:'El Duende es un niño travieso que lleva un sombrero de saó gigante. Vive escondido en el monte y llama a los niños con dulces para llevárselos lejos y hacerles travesuras.',l:'No te alejes de tu casa y no aceptes dulces de desconocidos.',q:'¿Qué lleva el Duende en la cabeza?',o:['Un sombrero de saó gigante','Una corona de oro','Un casco de moto'],a:0},
 {n:'La Viudita',v:'¡La Viudita se fue y la calle volvió a iluminarse con los farolitos!',s:'La Viudita es una señora vestida de negro, con la cara tapada por un mantón. Camina de noche por las calles de Santa Cruz y asusta a los que se quedan de farra hasta muy tarde.',l:'Hay que volver temprano a casa y portarse bien.',q:'¿De qué color se viste la Viudita?',o:['De negro','De rojo','De verde'],a:0},
@@ -207,6 +222,7 @@ const LEG=[
 {n:'El Guajojó',v:'¡Venciste al brujo! El Guajojó ya puede cantar libre en el monte.',s:'En un pueblo chiquitano, la hija del cacique quería mucho a un joven. Su padre, que era hechicero, no lo aceptaba y la convirtió en pájaro. Desde entonces canta triste en las noches del monte: «¡guajojó!».',l:'Escuchemos y respetemos lo que sienten los demás.',q:'¿En qué se convirtió la hija del cacique?',o:['En un pájaro','En un árbol','En una estrella'],a:0}
 ];
 
+let rescued=[],introT=0;
 let skin=0,level,P,coins=[],enemies=[],items=[],shots=[],eshots=[],sparks=[],boss=null;
 let hearts=6,maxH=6,sweets=0,lvSweets=0,banner=0,state='menu',cam=0,time=0,toastT=0,toastS='',arena=0,winT=0;
 let hasHonda=0,ammo=0,tatus=0,mGot=0,mNeed=4,cool=0,nextLife=30;
@@ -234,7 +250,7 @@ function build(i){
   const it=(t,p)=>items.push({t,x:p[0]*T+T/2,y:p[1]*T+T/2,got:0});
   s.ms.forEach(p=>it('ms',p));s.am.forEach(p=>it('am',p));it('tr',s.tr);it('ta',s.ta);
   if(!hasHonda)it('honda',s.honda||[6,12]);
-  mNeed=s.ms.length;mGot=0;
+  mNeed=s.ms.length;mGot=0;rescued=[];
   level={i,s,g};
   [30,64,100].forEach((c0,j)=>{for(let d=0;d<10;d++)for(const c of [c0+d,c0-d]){if(g[13][c]==='#'&&g[12][c]==='.'&&g[11][c]==='.'&&g[10][c]==='.'&&!items.some(o=>Math.abs(o.x-(c*T+T/2))<T*1.5)){items.push({t:'fd',k:(i+j)%4,x:c*T+T/2,y:11*T+T/2,got:0});return}}});
   P={x:3*T,y:13*T-50,w:28,h:50,vx:0,vy:0,on:0,face:1,inv:0,an:0,safe:{x:3*T,y:13*T-50},suit:0,cr:0,ht:0,hd:0,shotT:0,land:0};AIM.on=0;AIM.drag=0;
@@ -319,6 +335,10 @@ function update(){
   time++;
   if(banner>0)banner--;if(toastT>0)toastT--;
   sparks.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.vy+=0.2;s.l--});sparks=sparks.filter(s=>s.l>0);
+  rescued.forEach(k=>{k.t++;
+    if(k.t>95){k.x+=k.dir*3.4;const c=Math.floor(k.x/T),r=Math.floor((k.y+1)/T),tt=tile(c,r);if(tt!=='#'&&tt!=='=')k.y+=6}
+  });rescued=rescued.filter(k=>k.t<320&&k.y<H+60);
+  if(state==='intro'){introT++;if(introT>200||((K.j||K.x)&&introT>30)){state='play';banner=140}return}
   if(state!=='play')return;
   const p=P;
   let ax=AIM.on?0:(K.r?1:0)-(K.l?1:0);
@@ -414,6 +434,7 @@ function update(){
     if(o.t==='ms'){mGot++;snd(988,.1);setTimeout(()=>snd(1319,.15),100);
       const msg={duende:'¡Rescataste a un niño!',viudita:'¡Encendiste un farolito!',carreton:'¡Encontraste una hierba!',jichi:'¡Sacaste basura de la laguna!',guajojo:'¡Encontraste una pluma mágica!'}[level.s.key];
       toast(msg+' '+mGot+'/'+mNeed+(mGot===mNeed?' · ¡La tranquera se abrió!':''));
+      if(level.s.key==='duende')rescued.push({x:o.x,y:o.y+T/2,t:0,g:mGot%2===0,dir:-1});
       if(mGot===mNeed)for(let r=9;r<13;r++)level.g[r][GATE]='.';}
     else if(o.t==='am'){ammo+=5;snd(600,.08);toast('+5 caluchas de motacú')}
     else if(o.t==='honda'){hasHonda=1;ammo+=10;snd(784,.2);toast('¡Encontraste la honda! Presiona X o el botón Honda')}
@@ -518,6 +539,9 @@ function tatu(x,y,roll,a){
   ctx.restore();
 }
 function drawItem(o){
+  if(o.t==='ms'&&level.s.key==='duende'&&okI('bush0')){const ph=(time+Math.floor(o.x))%200,bt=o.y+T/2;
+    if(o.got){spr('bush0',o.x,bt,70,false);return}
+    spr(o.got?'bush0':(ph<24?'bush2':ph<90?'bush1':'bush0'),o.x,bt,70,false);if(ph>=24&&ph<90)bubble(o.x,bt-80,'¡Ayuda!');return}
   if(o.got)return;const b=Math.sin(time*0.08+o.x)*3,x=o.x,y=o.y+b,k=level.s.key;ink(2.5);
   if(o.t==='am'){calucha(x-8,y+4,0.3);calucha(x+8,y+4,-0.3);calucha(x,y-6,0)}
   else if(o.t==='fd'){food(o.k,x,y);glow(x,y)}
@@ -700,7 +724,14 @@ function render(){
   gateSign();
   coins.forEach(o=>{if(!o.got&&o.x>cam-40&&o.x<cam+W+40)drawCoin(o)});
   items.forEach(o=>{if(o.x>cam-60&&o.x<cam+W+60)drawItem(o)});
+  rescued.forEach(k=>{const pre=k.g?'kidg':'kidb';
+    if(k.t<20){spr(k.g?'bush4':'bush3',k.x,k.y,70,false);return}
+    let n;if(k.t<42)n=pre+'1';else if(k.t<62)n=k.g?pre+'1':pre+'2';else if(k.t<96)n=pre+'3';else n=pre+(4+Math.floor(k.t/6)%3);
+    spr(n,k.x,k.y,60,k.t>=96);if(k.t>=62&&k.t<110)bubble(k.x,k.y-74,'¡Gracias!')});
   enemies.forEach(e=>{if(e.x>cam-60&&e.x<cam+W+60)drawEnemy(e,s)});
+  if(state==='intro'){const d=introT<120?0:(introT-120)*5,dx=P.x+430+d,f=introT<120?(Math.floor(introT/18)%2?'duende5':'duende0'):'duende'+(Math.floor(introT/6)%3);
+    spr(f,dx,13*T+2,122,introT<120);if(introT<120){ink(3);ctx.font='800 17px "Baloo 2",sans-serif';const t1='¡Je je! Escondí a los niños en el monte.',t2='¡Nunca los vas a encontrar!';
+      const w=Math.max(ctx.measureText(t1).width,ctx.measureText(t2).width)+28;rr(dx-w/2,13*T-210,w,58,12,'#fff');ctx.fillStyle=INK;ctx.textAlign='center';ctx.fillText(t1,dx,13*T-186);ctx.fillText(t2,dx,13*T-164);ctx.textAlign='left'}}
   drawBoss();
   shots.forEach(o=>{if(o.t==='c')calucha(o.x,o.y,o.a);else tatu(o.x,o.y,1,o.a)});
   eshots.forEach(o=>{if(o.col==='calucha'){calucha(o.x,o.y,time*0.2);return}ink(2.5);circ(o.x,o.y,o.r,o.col);dot(o.x-o.r/3,o.y-o.r/3,o.r/3,'rgba(255,255,255,0.6)')});
@@ -724,7 +755,7 @@ function render(){
 
 /* ---------- paneles ---------- */
 const $=id=>document.getElementById(id);
-function show(id){['pStart','pQuiz','pOver','pEnd'].forEach(p=>$(p).hidden=p!==id);document.body.classList.toggle('menu',!!id)}
+function show(id){['pStart','pStory','pQuiz','pOver','pEnd'].forEach(p=>$(p).hidden=p!==id);document.body.classList.toggle('menu',!!id)}
 function quiz(){
   const L=LEG[level.i];$('qName').textContent=L.n;$('qWin').textContent=L.v;$('qStory').textContent=L.s;$('qLesson').textContent=L.l;$('qQ').textContent=L.q;$('qFb').textContent='';
   const order=[0,1,2].sort(()=>Math.random()-0.5);
@@ -735,10 +766,12 @@ function quiz(){
 function answer(ok){
   const fb=$('qFb');
   if(ok){fb.className='fb ok';fb.textContent='¡Muy bien! Pasas al siguiente nivel.';snd(784,.1);setTimeout(()=>snd(1047,.15),110);
-    setTimeout(()=>{if(level.i<LV.length-1){build(level.i+1);state='play';show('')}else{state='end';$('eText').textContent=SKINS[skin].name+', venciste a las cinco leyendas y juntaste '+sweets+' dulces cruceños.';show('pEnd')}},1100)}
+    setTimeout(()=>{if(level.i<LV.length-1){build(level.i+1);showStory()}else{state='end';$('eText').textContent=SKINS[skin].name+', venciste a las cinco leyendas y juntaste '+sweets+' dulces cruceños.';show('pEnd')}},1100)}
   else{fb.className='fb no';fb.textContent='¡Casi! Vuelve a leer la historia e intenta otra vez.';snd(200,.15,'triangle')}
 }
-function start(k){skin=k;sweets=0;nextLife=30;hasHonda=0;ammo=0;tatus=0;build(0);state='play';show('');snd(660,.1)}
+function showStory(){const i=level.i;state='story';banner=0;$('sTitle').textContent=LV[i].name;$('sText').textContent=STORY[i];$('sMis').textContent=LV[i].mis;show('pStory')}
+$('sGo').addEventListener('click',()=>{show('');if(level.i===0){state='intro';introT=0}else{state='play';banner=140}});
+function start(k){skin=k;sweets=0;nextLife=30;hasHonda=0;ammo=0;tatus=0;build(0);showStory();snd(660,.1)}
 async function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
 $('fs').addEventListener('click',goFull);
 if(matchMedia('(pointer:coarse)').matches){$('k0').addEventListener('click',goFull);$('k1').addEventListener('click',goFull)}
