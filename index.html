@@ -56,6 +56,8 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
 .touch button.on{opacity:.95!important;transform:scale(.94)}
 .foot{max-width:1240px;margin:8px auto;padding:0 max(3vw,12px) 16px;font-size:13px;opacity:.8}
 #fs{display:none}
+.only-touch{display:none!important}
+#editBar{display:none}
 @media (pointer:coarse){
   html,body{height:100%;overflow:hidden;background:#000;overscroll-behavior:none}
   .top,.foot{display:none}
@@ -67,7 +69,17 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
   .touch button{pointer-events:auto;opacity:.65;width:min(80px,19vh);height:min(80px,19vh);font-size:30px}
   .touch .act button{font-size:15px}
   .touch .act .jb{width:min(100px,24vh);height:min(100px,24vh);font-size:18px}
-  .menu .touch{display:none}
+  .menu:not(.edit) .touch{display:none}
+  .touch.custom{display:block;top:0;padding:0}
+  .touch.custom .pad{display:contents}
+  .touch.custom button{position:absolute;transform:translate(-50%,-50%)}
+  .edit .touch{z-index:20}
+  .edit .touch button{opacity:.95;outline:3px dashed #fff;outline-offset:3px;cursor:grab}
+  #editBar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;display:flex;gap:10px;align-items:center;box-shadow:4px 4px 0 var(--ink);max-width:92%}
+  #editBar[hidden]{display:none}
+  #editBar p{margin:0;font-weight:800;font-size:14px}
+  #editBar button{font-size:14px;padding:6px 10px;min-height:40px;width:auto;height:auto}
+  .only-touch{display:inline-flex!important}
   #fs{display:block;position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:5;width:44px;height:44px;padding:0;font-size:20px;opacity:.7}
 }
 @media (pointer:coarse) and (orientation:portrait){
@@ -92,6 +104,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
           <button id="k0"><span class="sw" style="background:#ff8a1f"></span>Cunumisinga</button>
           <button id="k1"><span class="sw" style="background:#4fb3e8"></span>Cunumisingo</button>
         </div>
+        <button class="only-touch" id="bLayout" style="margin:2px 0 8px">Acomodar botones</button>
         <div class="help">
           <ul>
             <li><kbd>←</kbd> <kbd>→</kbd> moverte, <kbd>Espacio</kbd> o <kbd>↑</kbd> saltar</li>
@@ -136,6 +149,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
   </div>
 </div>
 <button id="fs" aria-label="Pantalla completa">⛶</button>
+<div id="editBar" hidden><p>Arrastra los botones a donde te queden cómodos</p><button id="eReset">Restablecer</button><button class="go" id="eDone">Listo</button></div>
 <div class="touch" id="touch">
   <div class="pad">
     <button id="tL" aria-label="Izquierda">◀</button>
@@ -740,7 +754,7 @@ addEventListener('keydown',e=>{const k=map[e.code];if(k){K[k]=1;e.preventDefault
 addEventListener('keyup',e=>{const k=map[e.code];if(k){K[k]=0;e.preventDefault()}});
 const TM={tL:'l',tR:'r',tJ:'j',tX:'x',tC:'c',tD:'d'};
 [['tL','l'],['tR','r'],['tJ','j'],['tX','x'],['tC','c'],['tD','d']].forEach(([id,k])=>{const b=$(id);
-  b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;K[k]=1;e.preventDefault()});
+  b.addEventListener('pointerdown',e=>{if(editing){editDown(e,id);return}if(e.pointerType==='touch')return;K[k]=1;e.preventDefault()});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,e=>{if(e.pointerType!=='touch')K[k]=0}));
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 let hTouch=null;
@@ -753,6 +767,7 @@ function dragAim(dx,dy,touch){
   AIM.ang=Math.max(-0.3,Math.min(1.55,Math.atan2(-ly,Math.abs(lx))));AIM.pow=Math.max(5,Math.min(15,L/8));
 }
 function syncTouch(e){
+  if(editing){e.preventDefault();return}
   e.preventDefault();const on={l:0,r:0,j:0,x:0,c:0,d:0};
   if(e.type==='touchstart')for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY);if(el&&el.closest&&el.closest('#tX')){hTouch={id:t.identifier,x:t.clientX,y:t.clientY}}}
   let hk=null;
@@ -766,11 +781,29 @@ function syncTouch(e){
 }
 ['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>$('touch').addEventListener(ev,syncTouch,{passive:false}));
 let mDrag=null;
-cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||state!=='play')return;mDrag={x:e.clientX,y:e.clientY};K.x=1;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(editing||e.pointerType!=='mouse'||state!=='play')return;mDrag={x:e.clientX,y:e.clientY};K.x=1;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(mDrag)dragAim(e.clientX-mDrag.x,e.clientY-mDrag.y,false)});
 cv.addEventListener('pointerup',()=>{if(mDrag){mDrag=null;K.x=0}});
 addEventListener('blur',()=>{K.l=K.r=K.j=K.x=K.c=K.d=0});
 
+const BIDS=['tL','tD','tR','tC','tX','tJ'],LKEY='aventura_botones';let BL=null,editing=false,edrag=null;
+try{BL=JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){BL=null}
+function applyLayout(){const t=$('touch');if(!BL){t.classList.remove('custom');BIDS.forEach(id=>{$(id).style.left=$(id).style.top=''});return}
+  t.classList.add('custom');BIDS.forEach(id=>{if(BL[id]){$(id).style.left=BL[id][0]+'%';$(id).style.top=BL[id][1]+'%'}})}
+function snapLayout(){const g=$('game'),gw=g.offsetWidth,gh=g.offsetHeight,o={};
+  BIDS.forEach(id=>{const b=$(id);let x=0,y=0,el=b;while(el&&el!==g){x+=el.offsetLeft;y+=el.offsetTop;el=el.offsetParent}o[id]=[(x+b.offsetWidth/2)/gw*100,(y+b.offsetHeight/2)/gh*100]});return o}
+function startEdit(){editing=true;document.body.classList.add('edit');$('pStart').hidden=true;$('editBar').hidden=false;if(!BL){BL=snapLayout()}applyLayout()}
+function endEdit(){editing=false;edrag=null;document.body.classList.remove('edit');$('editBar').hidden=true;try{localStorage.setItem(LKEY,JSON.stringify(BL))}catch(e){}for(const k in K)if(k.length===1)K[k]=0;show('pStart')}
+function editDown(e,id){e.preventDefault();edrag={id,pid:e.pointerId,sx:e.clientX,sy:e.clientY,ox:BL[id][0],oy:BL[id][1]};try{e.target.setPointerCapture(e.pointerId)}catch(_){}}
+addEventListener('pointermove',e=>{if(!edrag||e.pointerId!==edrag.pid)return;let dx=e.clientX-edrag.sx,dy=e.clientY-edrag.sy;
+  if(matchMedia('(pointer:coarse) and (orientation:portrait)').matches){const t=dx;dx=dy;dy=-t}
+  const g=$('game');BL[edrag.id]=[Math.max(5,Math.min(95,edrag.ox+dx/g.offsetWidth*100)),Math.max(8,Math.min(92,edrag.oy+dy/g.offsetHeight*100))];applyLayout()});
+addEventListener('pointerup',e=>{if(edrag&&e.pointerId===edrag.pid)edrag=null});
+addEventListener('pointercancel',()=>{edrag=null});
+$('bLayout').addEventListener('click',startEdit);
+$('eDone').addEventListener('click',endEdit);
+$('eReset').addEventListener('click',()=>{BL=null;applyLayout();try{localStorage.removeItem(LKEY)}catch(e){}requestAnimationFrame(()=>{BL=snapLayout();applyLayout()})});
+applyLayout();
 build(0);
 let last=0,acc=0;
 function loop(ts){if(!last)last=ts;acc+=Math.min(100,ts-last);last=ts;while(acc>=1000/60){update();acc-=1000/60}render();requestAnimationFrame(loop)}
