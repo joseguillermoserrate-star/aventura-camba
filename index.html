@@ -63,9 +63,10 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
   .frame{padding:0;max-width:none;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
   .screen{border:0;border-radius:0;box-shadow:none;margin:0;width:min(100%,calc(var(--gh,100dvh)*16/9))}
   .touch{position:absolute;left:0;right:0;bottom:0;margin:0;max-width:none;pointer-events:none;padding:8px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-  .touch button{pointer-events:auto;opacity:.6;width:62px;height:62px;font-size:24px}
-  .touch .act button{font-size:13px}
-  .touch .act .jb{width:80px;height:80px;font-size:16px}
+  .touch .pad{gap:14px;align-items:flex-end}
+  .touch button{pointer-events:auto;opacity:.65;width:min(80px,19vh);height:min(80px,19vh);font-size:30px}
+  .touch .act button{font-size:15px}
+  .touch .act .jb{width:min(100px,24vh);height:min(100px,24vh);font-size:18px}
   .menu .touch{display:none}
   #fs{display:block;position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:5;width:44px;height:44px;padding:0;font-size:20px;opacity:.7}
 }
