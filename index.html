@@ -212,7 +212,7 @@ function build(i){
   enemies=[];
   s.walkers.forEach(x=>enemies.push({t:'w',x:x*T,y:13*T-22,w:32,h:22,vx:-(1+i*0.15),alive:1,f:0,dead:0}));
   s.flyers.forEach(([x,r])=>enemies.push({t:'f',x:x*T,y:r*T,bx:x*T,by:r*T,w:26,h:20,alive:1,f:x*7,dead:0,vx:1}));
-  EXTRA[i].tc.forEach(x=>enemies.push({t:'tc',x:x*T,y:3*T,bx:x*T,w:46,h:30,vx:1.6,alive:1,f:x*5,dead:0,cd:60}));
+  EXTRA[i].tc.forEach(x=>enemies.push({t:'tc',x:x*T,y:3*T,bx:x*T,w:46,h:30,vx:1.6,alive:1,f:x*5,dead:0,cd:60,hp:2,hit:0}));
   EXTRA[i].bp.forEach(x=>enemies.push({t:'bp',x:x*T,y:13*T-22,w:44,h:22,vx:-0.6,alive:1,f:x*9,dead:0,coil:0}));
   s.mk.forEach(([x,r])=>enemies.push({t:'m',x:x*T+2,y:r*T-34,w:30,h:34,alive:1,f:x*13,dead:0,vx:-1}));
   items=[];
@@ -364,8 +364,9 @@ function update(){
       if(e.coil>0)e.coil--;else{e.x+=e.vx;const front=e.vx>0?e.x+e.w:e.x,c=Math.floor(front/T),r=Math.floor((e.y+e.h-1)/T);if(solid(tile(c,r))||tile(c,r+1)==='.')e.vx*=-1;if(e.f%220===0)e.coil=90}
     }else if(e.t==='tc'){
       e.x+=e.vx;if(Math.abs(e.x-e.bx)>220)e.vx*=-1;e.y=3*T+Math.sin(e.f*0.05)*10;if(e.cd>0)e.cd--;
-      if(e.cd<=0&&Math.abs((p.x+p.w/2)-(e.x+e.w/2))<50&&p.y>e.y){eshot(e.x+e.w/2,e.y+e.h,e.vx*0.4,1,0.3,'calucha',8);e.cd=100;e.th=20}
-      if(e.th>0)e.th--;
+      const ddx=(p.x+p.w/2)-(e.x+e.w/2),ddy=(p.y+20)-(e.y+e.h);
+      if(e.cd<=0&&Math.abs(ddx)<380&&ddy>0){const tt=42;eshot(e.x+e.w/2,e.y+e.h,ddx/tt,(ddy-0.5*0.3*tt*tt)/tt,0.3,'#8c8c8c',7);e.cd=120;e.th=18;snd(330,.06,'triangle')}
+      if(e.th>0)e.th--;if(e.hit>0)e.hit--;
     }else if(e.t==='f'){
       const nx=e.bx+Math.sin(e.f*0.02)*70;e.vx=nx>e.x?1:-1;e.x=nx;e.y=e.by+Math.sin(e.f*0.06)*18;
     }else{
@@ -386,7 +387,7 @@ function update(){
       const cf=Math.floor((s.x+(s.vx>0?12:-12))/T);if(solid(tile(cf,Math.floor(s.y/T)))){s.vx*=-1;s.bn++;if(s.bn>2)s.l=0}
       if(s.y>H+40)s.l=0}
     const sb={x:s.x-10,y:s.y-10,w:20,h:20};
-    enemies.forEach(e=>{if(e.alive&&s.l>0&&hit(sb,e)){e.alive=0;burst(e.x+e.w/2,e.y+e.h/2,'#ffe14d');snd(320,.1,'triangle');if(s.t==='c')s.l=0}});
+    enemies.forEach(e=>{if(e.alive&&s.l>0&&hit(sb,e)){if(e.t==='tc'&&e.hp>1){e.hp--;e.hit=16;s.l=0;burst(s.x,s.y,'#ffffff',6);snd(500,.08,'square');return}e.alive=0;burst(e.x+e.w/2,e.y+e.h/2,'#ffe14d');snd(320,.1,'triangle');if(s.t==='c')s.l=0}});
     if(boss&&boss.hp>0&&s.l>0&&hit(sb,boss)){dmgBoss(s.t==='t'?2:1);s.l=0}
   });
   shots=shots.filter(s=>s.l>0);
@@ -530,6 +531,7 @@ function bubble(x,y,s){ink(2.5);ctx.font='800 14px "Baloo 2",sans-serif';const w
 function drawEnemy(e,s){
   const en={tc:[e.th>0?'tucan_call':'tucan'+(Math.floor(e.f/6)%4),58],bp:[e.coil>0?'burro_coil':'burro'+(Math.floor(e.f/10)%4),e.coil>0?34:26],w:['ant'+(Math.floor(e.f/7)%3),40],f:['fly'+(Math.floor(e.f/3)%3),28],m:[e.th>0?'monkey2':(e.f%110>80?'monkey1':'monkey0'),50]}[e.t];
   if(!e.alive){if(e.dead<20&&!spr(en[0],e.x+e.w/2,e.y+e.h,en[1],e.vx<0,0.35)){ink(2);ell(e.x+e.w/2,e.y+e.h-3,e.w/2,4,e.t==='w'?s.ant:'#6b4a36')}return}
+  if(e.t==='tc'&&e.hit>0&&Math.floor(e.hit/3)%2)return;
   if(okI(en[0])){const by=e.t==='f'?e.y+e.h+4:e.t==='tc'?e.y+e.h+14:e.y+e.h;spr(en[0],e.x+e.w/2,by,en[1],e.t==='m'?(P.x<e.x):e.vx<0);
     return}
   ctx.save();ctx.translate(e.x+e.w/2,e.y+e.h);ctx.scale(e.vx>0?1:-1,1);ink(2.5);
