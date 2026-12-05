@@ -38,6 +38,7 @@ button{font:inherit;font-weight:800;font-size:clamp(15px,1.9vw,18px);border:3px 
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 button:focus-visible{outline:4px solid #ffe14d;outline-offset:2px}
 .go{background:var(--acc)}
+.say{background:#ffe9a8;margin-right:8px}.say.off{opacity:.6}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px}
 
@@ -105,6 +106,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
           <button id="k0"><span class="sw" style="background:#ff8a1f"></span>Cunumisinga</button>
           <button id="k1"><span class="sw" style="background:#4fb3e8"></span>Cunumisingo</button>
         </div>
+        <button class="say" id="bVoz">🔊 Voz que lee: Sí</button>
         <button class="only-touch" id="bLayout" style="margin:2px 0 8px">Acomodar botones</button>
         <div class="help">
           <ul>
@@ -124,7 +126,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
         <h2 id="sTitle"></h2>
         <p id="sText"></p>
         <p class="lesson"><b>Misión:</b> <span id="sMis"></span></p>
-        <button class="go" id="sGo">¡Vamos!</button>
+        <button class="say" data-say="pStory">🔊 Escuchar</button><button class="go" id="sGo">¡Vamos!</button>
       </div>
     </div>
 
@@ -137,6 +139,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
         <p><b id="qQ"></b></p>
         <div class="opts" id="qOpts"></div>
         <p class="fb" id="qFb" aria-live="polite"></p>
+        <button class="say" data-say="pQuiz">🔊 Escuchar otra vez</button>
       </div>
     </div>
 
@@ -144,7 +147,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
       <div class="card">
         <h2>¡Uy! Se acabaron los corazones</h2>
         <p>No pasa nada, todas las guardianas se caen alguna vez. ¡Prueba otra vez este nivel!</p>
-        <button class="go" id="bRetry">Intentar de nuevo</button>
+        <button class="say" data-say="pOver">🔊 Escuchar</button><button class="go" id="bRetry">Intentar de nuevo</button>
       </div>
     </div>
 
@@ -153,7 +156,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
         <h2>¡Completaste Aventura Camba!</h2>
         <p id="eText"></p>
         <p>Ahora cuéntale a alguien de tu familia cuál leyenda te gustó más.</p>
-        <button class="go" id="bAgain">Jugar otra vez</button>
+        <button class="say" data-say="pEnd">🔊 Escuchar</button><button class="go" id="bAgain">Jugar otra vez</button>
       </div>
     </div>
   </div>
@@ -817,19 +820,36 @@ function render(){
 
 /* ---------- paneles ---------- */
 const $=id=>document.getElementById(id);
-function show(id){['pStart','pStory','pQuiz','pOver','pEnd'].forEach(p=>$(p).hidden=p!==id);document.body.classList.toggle('menu',!!id)}
+let VOZ=1;try{VOZ=localStorage.getItem('aventura_voz')!=='0'}catch(e){}
+const TTS=window.speechSynthesis;let esVoice=null;
+function pickVoice(){if(!TTS)return;const v=TTS.getVoices().filter(x=>/^es/i.test(x.lang));
+  const pref=['es-BO','es-419','es-MX','es-US','es-AR','es-CO','es-PE','es-ES'];
+  esVoice=null;for(const l of pref){const f=v.filter(x=>x.lang.replace('_','-')===l);if(f.length){esVoice=f.find(x=>/google|natural|neural|premium|enhanced/i.test(x.name))||f[0];break}}if(!esVoice)esVoice=v[0]||null}
+if(TTS){pickVoice();TTS.onvoiceschanged=pickVoice}
+function hush(){try{TTS&&TTS.cancel()}catch(e){}}
+function speak(parts,force){if(!TTS||(!VOZ&&!force))return;hush();
+  parts.filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t.replace(/\s+/g,' '));u.lang=esVoice?esVoice.lang:'es-419';if(esVoice)u.voice=esVoice;u.rate=0.9;u.pitch=1.08;TTS.speak(u)})}
+function readPanel(id,force){const t=x=>$(x).textContent;
+  if(id==='pStory')speak([t('sTitle'),t('sText'),'Tu misión: '+t('sMis')],force);
+  else if(id==='pQuiz'){const o=[...$('qOpts').children].map((b,i)=>'Opción '+(i+1)+': '+b.textContent+'.');speak([t('qName'),t('qWin'),t('qStory'),'Enseñanza: '+t('qLesson'),t('qQ'),...o],force)}
+  else if(id==='pOver')speak([...$('pOver').querySelectorAll('h2,p')].map(e=>e.textContent),force);
+  else if(id==='pEnd')speak([...$('pEnd').querySelectorAll('h2,p')].map(e=>e.textContent),force)}
+document.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>readPanel(b.dataset.say,true)));
+function vozLabel(){const b=$('bVoz');if(!b)return;b.textContent='🔊 Voz que lee: '+(VOZ?'Sí':'No');b.classList.toggle('off',!VOZ);if(!TTS)b.hidden=true}
+$('bVoz').addEventListener('click',()=>{VOZ=!VOZ;try{localStorage.setItem('aventura_voz',VOZ?'1':'0')}catch(e){}vozLabel();if(VOZ)speak(['¡Hola! Yo te voy a leer las historias.'])});vozLabel();
+function show(id){if(!id)hush();if(id==='pStory'||id==='pOver'||id==='pEnd')setTimeout(()=>readPanel(id),150);['pStart','pStory','pQuiz','pOver','pEnd'].forEach(p=>$(p).hidden=p!==id);document.body.classList.toggle('menu',!!id)}
 function quiz(){
   const L=LEG[level.i];$('qName').textContent=L.n;$('qWin').textContent=L.v;$('qStory').textContent=L.s;$('qLesson').textContent=L.l;$('qQ').textContent=L.q;$('qFb').textContent='';
   const order=[0,1,2].sort(()=>Math.random()-0.5);
   $('qOpts').innerHTML='';
   order.forEach(i=>{const b=document.createElement('button');b.textContent=L.o[i];b.addEventListener('click',()=>answer(i===L.a));$('qOpts').appendChild(b)});
-  show('pQuiz');
+  show('pQuiz');setTimeout(()=>readPanel('pQuiz'),150);
 }
 function answer(ok){
   const fb=$('qFb');
-  if(ok){fb.className='fb ok';fb.textContent='¡Muy bien! Pasas al siguiente nivel.';snd(784,.1);setTimeout(()=>snd(1047,.15),110);
+  if(ok){fb.className='fb ok';fb.textContent='¡Muy bien! Pasas al siguiente nivel.';speak([fb.textContent]);snd(784,.1);setTimeout(()=>snd(1047,.15),110);
     setTimeout(()=>{if(level.i<LV.length-1){build(level.i+1);showStory()}else{state='end';$('eText').textContent=SKINS[skin].name+', venciste a las cinco leyendas y juntaste '+sweets+' dulces cruceños.';show('pEnd')}},1100)}
-  else{fb.className='fb no';fb.textContent='¡Casi! Vuelve a leer la historia e intenta otra vez.';snd(200,.15,'triangle')}
+  else{fb.className='fb no';fb.textContent='¡Casi! Vuelve a leer la historia e intenta otra vez.';speak(['¡Casi! Escucha otra vez la historia e intenta de nuevo.']);snd(200,.15,'triangle')}
 }
 function showStory(){const i=level.i;state='story';banner=0;$('sTitle').textContent=LV[i].name;$('sText').textContent=STORY[i];$('sMis').textContent=LV[i].mis;show('pStory')}
 $('sGo').addEventListener('click',()=>{show('');if(JEFE){JEFE=0;P.x=(GATE+1)*T+6;P.y=12*T-P.h;P.safe={x:P.x,y:P.y};hasHonda=1;ammo=30;chaseI=99;mGot=mNeed;items=items.filter(o=>o.t!=='honda');state='play';banner=0;cam=Math.max(0,Math.min(COLS*T-W,P.x-W*0.35));return}if(level.i===0){state='intro';introT=0}else{state='play';banner=140}});
