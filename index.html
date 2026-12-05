@@ -40,6 +40,7 @@ button:focus-visible{outline:4px solid #ffe14d;outline-offset:2px}
 .go{background:var(--acc)}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px}
+.lvs{display:flex;gap:6px;justify-content:center;margin:4px 0 10px;flex-wrap:wrap}.lvs button{min-width:44px;padding:6px 10px;font-weight:800}.lvs button.on{background:#ffd23f;outline:3px solid var(--ink)}
 .sw{width:42px;height:42px;border-radius:50%;border:3px solid var(--ink)}
 .fb{min-height:1.5em;font-weight:800}
 .ok{color:#1f7a32}.no{color:#b3261e}
@@ -104,6 +105,8 @@ kbd{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 5px;
           <button id="k0"><span class="sw" style="background:#ff8a1f"></span>Cunumisinga</button>
           <button id="k1"><span class="sw" style="background:#4fb3e8"></span>Cunumisingo</button>
         </div>
+        <p style="margin:4px 0 0"><b>Empezar en el nivel:</b></p>
+        <div class="lvs" id="lvs"></div>
         <button class="only-touch" id="bLayout" style="margin:2px 0 8px">Acomodar botones</button>
         <div class="help">
           <ul>
@@ -782,7 +785,10 @@ function answer(ok){
 }
 function showStory(){const i=level.i;state='story';banner=0;$('sTitle').textContent=LV[i].name;$('sText').textContent=STORY[i];$('sMis').textContent=LV[i].mis;show('pStory')}
 $('sGo').addEventListener('click',()=>{show('');if(level.i===0){state='intro';introT=0}else{state='play';banner=140}});
-function start(k){skin=k;sweets=0;nextLife=30;hasHonda=0;ammo=0;tatus=0;build(0);showStory();snd(660,.1)}
+let startLv=0;
+(function(){const box=$('lvs'),nm=['Duende','Viudita','Carretón','Jichi','Guajojó'];nm.forEach((n,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' '+n;if(!i)b.className='on';b.onclick=()=>{startLv=i;[...box.children].forEach((c,j)=>c.className=j===i?'on':'')};box.appendChild(b)});
+const q=+new URLSearchParams(location.search).get('nivel');if(q>=1&&q<=5)box.children[q-1].click()})();
+function start(k){skin=k;sweets=0;nextLife=30;hasHonda=0;ammo=0;tatus=0;build(startLv);showStory();snd(660,.1)}
 async function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
 $('fs').addEventListener('click',goFull);
 if(matchMedia('(pointer:coarse)').matches){$('k0').addEventListener('click',goFull);$('k1').addEventListener('click',goFull)}
